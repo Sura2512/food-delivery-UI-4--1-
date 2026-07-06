@@ -1,0 +1,86 @@
+CREATE DATABASE IF NOT EXISTS `food_delivery` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `food_delivery`;
+
+CREATE TABLE IF NOT EXISTS sellers (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(180) NOT NULL UNIQUE,
+  mobile VARCHAR(20) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  restaurant_name VARCHAR(180) NOT NULL,
+  restaurant_description TEXT,
+  address VARCHAR(255) NOT NULL,
+  contact_number VARCHAR(30),
+  cuisine_type VARCHAR(80),
+  opening_time VARCHAR(10),
+  closing_time VARCHAR(10),
+  logo_url VARCHAR(512),
+  status ENUM('OPEN', 'CLOSED') DEFAULT 'OPEN',
+  role ENUM('SELLER', 'ADMIN') DEFAULT 'SELLER',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS restaurants (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  seller_id INT UNSIGNED NOT NULL,
+  name VARCHAR(180) NOT NULL,
+  description TEXT,
+  address VARCHAR(255) NOT NULL,
+  contact_number VARCHAR(30) NOT NULL,
+  cuisine_type VARCHAR(100),
+  opening_time VARCHAR(10),
+  closing_time VARCHAR(10),
+  logo_url VARCHAR(512),
+  is_open TINYINT(1) DEFAULT 1,
+  is_available TINYINT(1) DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_restaurant_seller FOREIGN KEY (seller_id) REFERENCES sellers(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS food_items (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  restaurant_id INT UNSIGNED NOT NULL,
+  name VARCHAR(180) NOT NULL,
+  description TEXT,
+  category VARCHAR(80) NOT NULL,
+  image_url VARCHAR(512),
+  price DECIMAL(10,2) NOT NULL,
+  status ENUM('ACTIVE', 'INACTIVE') DEFAULT 'ACTIVE',
+  is_available TINYINT(1) DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_food_restaurant FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS orders (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  order_number VARCHAR(80) NOT NULL UNIQUE,
+  seller_id INT UNSIGNED NOT NULL,
+  restaurant_id INT UNSIGNED NOT NULL,
+  customer_name VARCHAR(120) NOT NULL,
+  delivery_address VARCHAR(255) NOT NULL,
+  total_amount DECIMAL(10,2) NOT NULL,
+  status ENUM('Pending', 'Accepted', 'Delivered', 'Cancelled') DEFAULT 'Pending',
+  payment_method VARCHAR(80) DEFAULT 'COD',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_order_seller FOREIGN KEY (seller_id) REFERENCES sellers(id) ON DELETE CASCADE,
+  CONSTRAINT fk_order_restaurant FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS order_items (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  order_id INT UNSIGNED NOT NULL,
+  food_item_id INT UNSIGNED NOT NULL,
+  quantity INT UNSIGNED NOT NULL DEFAULT 1,
+  item_price DECIMAL(10,2) NOT NULL,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_order_item_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+  CONSTRAINT fk_order_item_food FOREIGN KEY (food_item_id) REFERENCES food_items(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
